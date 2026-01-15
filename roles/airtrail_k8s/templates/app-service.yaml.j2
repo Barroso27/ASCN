@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{airtrail_service_name }}
+  namespace: {{ k8s_namespace }}
+  labels:
+    app: {{ airtrail_name  }}
+spec:
+  type: {{ airtrail_service_type  }}
+  selector:
+    app: {{ airtrail_name }}
+  ports:
+    - name: http
+      port: {{ airtrail_service_port  }}
+      targetPort: {{ airtrail_target_port  }}

@@ -1,0 +1,20 @@
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ airtrail_name }}-hpa
+  namespace: {{ k8s_namespace }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ airtrail_name }}-deployment
+  minReplicas: {{ airtrail_hpa_min_replicas | default(1) }}
+  maxReplicas: {{ airtrail_hpa_max_replicas | default(5) }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ airtrail_hpa_cpu_target | default(70) }}
+

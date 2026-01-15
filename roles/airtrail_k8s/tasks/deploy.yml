@@ -1,0 +1,88 @@
+---
+- name: Create namespace
+  k8s:
+    state: present
+    definition:
+      apiVersion: v1
+      kind: Namespace
+      metadata:
+        name: "{{ k8s_namespace }}"
+
+- name: Apply secret
+  k8s:
+    state: present
+    definition: "{{ lookup('template', 'templates/secret.yaml.j2') | from_yaml }}"
+
+- name: Apply Postgres PVC
+  k8s:
+    state: present
+    definition: "{{ lookup('template', 'templates/pvc_postgres.yaml.j2') | from_yaml }}"
+
+- name: Deploy database
+  k8s:
+    state: present
+    definition: "{{ lookup('template', item) | from_yaml }}"
+  loop:
+    - templates/db-deployment.yaml.j2
+    - templates/db-service.yaml.j2
+
+- name: Deploy application
+  k8s:
+    state: present
+    definition: "{{ lookup('template', item) | from_yaml }}"
+  loop:
+    - templates/app-deployment.yaml.j2
+    - templates/app-service.yaml.j2
+
+- name: Apply Airtrail HPA
+  k8s:
+    state: present
+    definition: "{{ lookup('template', 'templates/airtrail-app-hpa.yaml.j2') | from_yaml }}"
+
+# ---------------------------------------------------------------------
+# Wait for LoadBalancer external IP (GKE correct JSONPath method)
+# ---------------------------------------------------------------------
+
+- name: Wait for external IP
+  shell: >
+    kubectl get svc {{ airtrail_service_name }} -n {{ k8s_namespace }}
+    -o jsonpath='{.status.loadBalancer.ingress[0].ip}'
+  register: external_ip
+  until: external_ip.stdout != ""
+  retries: 40
+  delay: 5
+
+# ---------------------------------------------------------------------
+# Save IP in memory (optional)
+# ---------------------------------------------------------------------
+
+- name: Set app_ip fact
+  set_fact:
+    app_ip: "{{ external_ip.stdout }}"
+
+# ---------------------------------------------------------------------
+# Update inventory/gcp.yml with correct indentation
+# ---------------------------------------------------------------------
+
+- name: Update app_ip in inventory
+  lineinfile:
+    path: inventory/gcp.yml
+    regexp: '^(\s*)app_ip:'
+    line: "    app_ip: {{ external_ip.stdout }}"
+    backrefs: yes
+
+- name: Update app_port in inventory
+  lineinfile:
+    path: inventory/gcp.yml
+    regexp: '^(\s*)app_port:'
+    line: "    app_port: {{ airtrail_service_port }}"
+    backrefs: yes
+
+# ---------------------------------------------------------------------
+# Confirm values
+# ---------------------------------------------------------------------
+
+- name: Debug final IP + port
+  debug:
+    msg: "Airtrail available at http://{{ external_ip.stdout }}:{{ airtrail_service_port }}"
+

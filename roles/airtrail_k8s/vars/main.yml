@@ -1,0 +1,35 @@
+k8s_namespace: "airtrail"
+airtrail_name: "airtrail-app"
+airtrail_service_name: "airtrail-service"
+airtrail_image: "johly/airtrail:latest"
+airtrail_replicas: 1
+
+airtrail_hpa_min_replicas: 1
+airtrail_hpa_max_replicas: 5
+airtrail_hpa_cpu_target: 70
+
+airtrail_service_type: "LoadBalancer"
+airtrail_service_port: 80
+airtrail_target_port: 3000
+
+postgres_replicas: 1
+postgres_image: "postgres:16-alpine"
+postgres_pgdata_path: "/var/lib/postgresql/data/pgdata"
+postgres_mount_path: "/var/lib/postgresql/data/"
+
+postgres_user: "airtrail"
+postgres_password: "supersecreta"    
+postgres_db: "airtrail"
+
+postgres_service_name: "postgres-service"
+postgres_service_type: "ClusterIP"
+
+postgres_service_port: 5432 
+postgres_target_port: 5432 
+
+postgres_pvc_name: "postgres-pvc"
+postgres_pvc_access_mode: "ReadWriteOnce"
+postgres_pvc_size: "1Gi"
+postgres_pvc_storage_class: "standard"
+
+postgres_secret_name: "postgres-secret"

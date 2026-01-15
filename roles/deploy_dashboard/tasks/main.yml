@@ -1,0 +1,10 @@
+- name: Set GCP project
+  ansible.builtin.command: "gcloud config set project {{ gcp_project }}"
+  changed_when: false
+
+- name: Create Cloud Monitoring dashboard
+  ansible.builtin.command: >
+    gcloud monitoring dashboards create
+    --config-from-file={{ project_root }}/dashboard/dashboard.json
+  register: dashboard_create
+

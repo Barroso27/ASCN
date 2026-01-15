@@ -1,0 +1,34 @@
+#- name: Remove Airtrail HPA
+#  k8s:
+#    state: absent
+#    api_version: autoscaling/v2
+#    kind: HorizontalPodAutoscaler
+#    name: "{{ airtrail_name }}-hpa"
+#    namespace: "{{ k8s_namespace }}"
+
+- name: Remove application
+  k8s:
+    state: absent
+    definition: "{{ lookup('template', item) | from_yaml }}"
+  loop:
+    - "templates/app-service.yaml.j2"
+    - "templates/app-deployment.yaml.j2"
+
+- name: Remove database
+  k8s:
+    state: absent
+    definition: "{{ lookup('template', item) | from_yaml }}"
+  loop:
+    - "templates/db-service.yaml.j2"
+    - "templates/db-deployment.yaml.j2"
+
+#- name: Remove PVC
+#  k8s:
+#   state: absent
+##   definition: "{{ lookup('template', 'templates/pvc_postgres.yaml.j2') | from_yaml }}"
+
+- name: Remove secret
+  k8s:
+    state: absent
+    definition: "{{ lookup('template', 'templates/secret.yaml.j2') | from_yaml }}"
+

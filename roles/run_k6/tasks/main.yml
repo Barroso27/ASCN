@@ -1,0 +1,11 @@
+- name: Run k6 mixed load test
+  ansible.builtin.command: >
+    k6 run
+    --summary-export k6-summary.json
+    --summary-trend-stats="avg,min,med,p(90),p(95),max"
+    -e BASE_URL=http://{{ app_ip }}
+    -e API_KEY={{ app_admin_api_key }}
+    -e FLIGHT_ID={{ app_admin_flight_id }}
+    {{ project_root }}/k6/load_test.js
+  ignore_errors: true
+

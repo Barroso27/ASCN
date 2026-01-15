@@ -1,0 +1,8 @@
+---
+- name: Deploy Airtrail
+  hosts: localhost
+  gather_facts: no
+
+  roles:
+    - airtrail_k8s
+    - deploy_dashboard

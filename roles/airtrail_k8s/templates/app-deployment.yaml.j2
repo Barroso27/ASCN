@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ airtrail_name }}-deployment
+  namespace: {{ k8s_namespace }}
+  labels:
+    app: {{ airtrail_name }}
+
+spec:
+  replicas: {{ airtrail_replicas }}
+  selector:
+    matchLabels:
+      app: {{ airtrail_name }}
+
+  template:
+    metadata:
+      labels:
+        app: {{ airtrail_name }}
+
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app
+                      operator: In
+                      values:
+                        - {{ airtrail_name }}
+                topologyKey: kubernetes.io/hostname
+
+      containers:
+        - name: {{ airtrail_name }}
+          image: "{{ airtrail_image }}"
+
+          ports:
+            - containerPort: {{ airtrail_target_port }}
+
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "256Mi"
+
+          env:
+            - name: DB_HOST
+              value: "{{ postgres_service_name }}"
+
+          envFrom:
+            - secretRef:
+                name: "{{ postgres_secret_name }}"
+

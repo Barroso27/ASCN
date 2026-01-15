@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  namespace: {{ k8s_namespace }}
+  name: {{ postgres_pvc_name }}
+  labels:
+    app: postgres
+spec:
+  accessModes:
+    - {{ postgres_pvc_access_mode }}
+  resources:
+    requests:
+      storage: {{ postgres_pvc_size }}
+  storageClassName: {{ postgres_pvc_storage_class }}

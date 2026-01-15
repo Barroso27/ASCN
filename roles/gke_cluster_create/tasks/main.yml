@@ -1,0 +1,62 @@
+---
+- name: Create Google Kubernetes Engine Cluster
+  gcp_container_cluster:
+    name: ascn-cluster
+    initial_node_count: "{{ gcp_initial_node_count }}"
+    node_config:
+      machine_type: "{{ gcp_machine_type }}"
+      disk_size_gb: "{{ gcp_disk_size_gb }}"
+      image_type: "{{ gcp_image_type }}"
+    location: "{{ gcp_zone }}"
+    project: "{{ gcp_project }}"
+    auth_kind: "{{ gcp_auth_kind }}"
+    service_account_file: "{{ gcp_cred_file }}"
+    state: present
+  register: cluster
+  until: cluster is not failed
+  delay: 60
+  retries: 3
+
+
+- name: Verify that the cluster was created
+  ansible.builtin.shell: >
+    gcloud container clusters describe ascn-cluster
+    --project="{{ gcp_project }}"
+    --zone="{{ gcp_zone }}"
+  register: results
+  changed_when: false
+
+
+- name: Verify that the command succeeded
+  ansible.builtin.assert:
+    that:
+      - results.rc == 0
+
+
+- name: Create a node pool (with autoscaling enabled)
+  gcp_container_node_pool:
+    name: default-pool
+    initial_node_count: "{{ gcp_initial_node_count }}"   # começa com 2
+    autoscaling:
+      enabled: true
+      min_node_count: 2
+      max_node_count: 5
+    cluster: "{{ cluster }}"
+    config:
+      machine_type: "{{ gcp_machine_type }}"
+      image_type: "{{ gcp_image_type }}"
+      disk_size_gb: "{{ gcp_disk_size_gb }}"
+    location: "{{ gcp_zone }}"
+    project: "{{ gcp_project }}"
+    auth_kind: "{{ gcp_auth_kind }}"
+    service_account_file: "{{ gcp_cred_file }}"
+    state: present
+
+
+- name: Connect to the cluster (update kubeconfig)
+  ansible.builtin.shell: >
+    gcloud container clusters get-credentials ascn-cluster
+    --project="{{ gcp_project }}"
+    --zone="{{ gcp_zone }}"
+  changed_when: false
+

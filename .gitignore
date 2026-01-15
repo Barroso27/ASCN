@@ -1,0 +1,50 @@
+
+g
+*.box
+*.json
+
+# VirtualBox artifacts
+*.vdi
+*.vmdk
+*.ova
+*.ovf
+
+# -------------------------
+# Linux temp files
+# -------------------------
+*.pid
+*.seed
+*.swp
+*.swo
+
+# -------------------------
+# macOS / Windows garbage
+# -------------------------
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# -------------------------
+# Shell script backups
+# -------------------------
+*.sh~
+*.un~
+
+# -------------------------
+# Editor / IDE files
+# -------------------------
+.vscode/
+.idea/
+*.iml
+
+# -------------------------
+# Python (if used anywhere)
+# -------------------------
+__pycache__/
+*.pyc
+
+# -------------------------
+# Git internal backups
+# -------------------------
+*.orig
+

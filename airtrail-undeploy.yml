@@ -1,0 +1,19 @@
+---
+- name: Undeploy Airtrail
+  hosts: localhost
+  gather_facts: no
+
+  tasks:
+    - name: Undeploy Airtrail application
+      include_role:
+        name: airtrail_k8s
+        tasks_from: undeploy.yml
+
+    - name: Undeploy Dashboard
+      include_role:
+        name: undeploy_dashboard
+
+    - name: Delete persistent volumes
+      include_role:
+        name: delete_pv
+

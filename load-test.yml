@@ -1,0 +1,35 @@
+---
+# 1a fase: test deployment and accessability to Airtrail
+- name: "[Test 1] Deploy Airtrail"
+  import_playbook: airtrail-deploy.yml
+  tags: ["test1"]
+
+- name: "[Test 1] Test access to Airtrail"
+  hosts: localhost
+  gather_facts: true
+  roles:
+    - { role: test_airtrail/test_service, http_status_code: 200 }
+  tags: ["test1"]
+
+- name: "[Test 1] Create an account"
+  hosts: localhost
+  gather_facts: true
+  roles:
+    - { role: test_airtrail/account_setup }
+  tags: ["test1"]
+
+# 2a fase - test creation of a flight
+- name: "[Test 2] - Create a new flight"
+  hosts: localhost
+  gather_facts: true
+  roles:
+    - { role: test_airtrail/flight_creation }
+  tags: ["test2"]
+
+- name: Run k6 load test
+  hosts: localhost
+  gather_facts: no
+
+  roles:
+    - run_k6
+

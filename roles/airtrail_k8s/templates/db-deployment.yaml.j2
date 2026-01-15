@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: postgres-deployment
+  namespace: {{ k8s_namespace }}
+  labels:
+    app: postgres
+spec:
+  replicas: {{ postgres_replicas }}
+  selector:
+    matchLabels:
+      app: postgres
+  template:
+    metadata:
+      labels:
+        app: postgres
+    spec:
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                labelSelector:
+                  matchExpressions:
+                    - key: app
+                      operator: In
+                      values:
+                        - {{ airtrail_name }}
+                topologyKey: "kubernetes.io/hostname"
+
+      containers:
+        - name: postgres
+          image: "{{ postgres_image }}"
+          ports:
+            - containerPort: {{ postgres_target_port }}
+
+          env:
+            - name: PGDATA
+              value: "{{ postgres_pgdata_path }}"
+
+          envFrom:
+            - secretRef:
+                name: "{{ postgres_secret_name }}"
+
+          volumeMounts:
+            - name: postgres-storage
+              mountPath: "{{ postgres_mount_path }}"
+
+      volumes:
+        - name: postgres-storage
+          persistentVolumeClaim:
+            claimName: "{{ postgres_pvc_name }}"
+

@@ -1,0 +1,19 @@
+---
+- name: Set GCP project
+  ansible.builtin.command: "gcloud config set project {{ gcp_project }}"
+  changed_when: false
+
+- name: List dashboards
+  ansible.builtin.command: >
+    gcloud monitoring dashboards list
+    --format="value(name)"
+  register: dashboards
+  changed_when: false
+
+- name: Delete dashboards
+  ansible.builtin.command:
+    cmd: "gcloud monitoring dashboards delete {{ item }} --quiet"
+  loop: "{{ dashboards.stdout_lines }}"
+  when: dashboards.stdout_lines | length > 0
+  ignore_errors: yes
+
